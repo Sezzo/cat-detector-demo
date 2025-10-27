@@ -14,6 +14,10 @@ from torch.utils.data import DataLoader
 from torchvision import datasets, models, transforms
 from sklearn.metrics import classification_report, confusion_matrix
 
+# SSL-Fix für macOS (temporär für Download der Gewichte)
+import ssl
+ssl._create_default_https_context = ssl._create_unverified_context
+
 # ===== EINSTELLUNGEN (einfache Parameter) =====
 DATA_DIR = Path("data")                    # Wo sind die Trainingsdaten?
 ARTIFACTS = Path("artifacts")             # Wo speichern wir das trainierte Modell?
@@ -22,7 +26,7 @@ ARTIFACTS.mkdir(exist_ok=True)
 BATCH_SIZE = 128                            # Wie viele Bilder verarbeiten wir gleichzeitig?
 EPOCHS = 15                                # Wie oft zeigen wir dem Modell alle Bilder?
 LR = 3e-4                                  # Lerngeschwindigkeit (Learning Rate)
-PATIENCE = 6                               # Nach wie vielen Epochen ohne Verbesserung abbrechen?
+PATIENCE = 3                               # Nach wie vielen Epochen ohne Verbesserung abbrechen?
 IMG_SIZE = 224                             # Bildgröße: alle Bilder werden auf 224x224 resized
 
 # ===== DEVICE AUSWAHL (GPU oder CPU) =====
