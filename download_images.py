@@ -15,7 +15,7 @@ QUERIES = {
     ],
 }
 
-PER_QUERY = 150   # 150 * ca. 7 = ~1000 (pro Klasse anpassbar)
+PER_QUERY = 50   # 150 * ca. 7 = ~1000 (pro Klasse anpassbar)
 
 def crawl_one(label: str, queries: list[str], per_query: int):
     outdir = OUT / label

@@ -16,11 +16,22 @@ from PIL import Image
 # SCHRITT 1: EINRICHTUNG
 # ==============================================================================
 
-# Nutze GPU (schneller) wenn vorhanden, sonst CPU
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+# ===== DEVICE AUSWAHL (GPU oder CPU) =====
+# Unterstützt NVIDIA CUDA, Apple Silicon MPS, oder CPU
+
+if torch.cuda.is_available():
+    DEVICE = "cuda"
+    device_name = "NVIDIA GPU (CUDA)"
+elif torch.backends.mps.is_available():
+    DEVICE = "mps"
+    device_name = "Apple Silicon GPU (MPS)"
+else:
+    DEVICE = "cpu"
+    device_name = "CPU"
+
 ARTIFACTS = Path("artifacts")  # Wo ist das trainierte Modell?
 
-print(f"Nutze für Vorhersagen: {DEVICE}")
+print(f"Nutze für Vorhersagen: {device_name} ({DEVICE})")
 
 # ===== KLASSENNAMEN LADEN =====
 # Die Klassennamen wurden während des Trainings gespeichert

@@ -25,9 +25,25 @@ LR = 3e-4                                  # Lerngeschwindigkeit (Learning Rate)
 PATIENCE = 6                               # Nach wie vielen Epochen ohne Verbesserung abbrechen?
 IMG_SIZE = 224                             # Bildgröße: alle Bilder werden auf 224x224 resized
 
-# Nutze GPU (schneller) wenn vorhanden, sonst CPU
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-print(f"Trainiere auf: {DEVICE}")
+# ===== DEVICE AUSWAHL (GPU oder CPU) =====
+# Unterstützt:
+# - NVIDIA GPUs (CUDA) für Windows/Linux
+# - Apple Silicon (MPS) für MacBook Pro M1/M2/M3
+# - CPU als Fallback
+
+if torch.cuda.is_available():
+    DEVICE = "cuda"
+    device_name = "NVIDIA GPU (CUDA)"
+elif torch.backends.mps.is_available():
+    # Apple Silicon (MacBook Pro M1, M2, M3, etc.)
+    DEVICE = "mps"
+    device_name = "Apple Silicon GPU (MPS)"
+else:
+    DEVICE = "cpu"
+    device_name = "CPU (langsamer)"
+
+print(f"🖥️  Trainiere auf: {device_name}")
+print(f"   Device: {DEVICE}")
 
 # ==============================================================================
 # SCHRITT 1: DATEN VORBEREITEN
@@ -78,8 +94,13 @@ def make_loaders():
     # DataLoader: Organisiert Bilder in Gruppen (Batches)
     # shuffle=True bei Training: zufällige Reihenfolge (besseres Lernen)
     # shuffle=False bei Validierung: für reproduzierbare Ergebnisse
-    train_loader = DataLoader(train_ds, batch_size=BATCH_SIZE, shuffle=True)
-    val_loader   = DataLoader(val_ds,   batch_size=BATCH_SIZE, shuffle=False)
+    # num_workers: Auf Mac sollte das 0 sein (kann Probleme verursachen)
+    num_workers = 0 if DEVICE == "mps" else 4
+
+    train_loader = DataLoader(train_ds, batch_size=BATCH_SIZE, shuffle=True,
+                              num_workers=num_workers)
+    val_loader   = DataLoader(val_ds,   batch_size=BATCH_SIZE, shuffle=False,
+                              num_workers=num_workers)
 
     return train_loader, val_loader, train_ds.classes, class_weights
 
