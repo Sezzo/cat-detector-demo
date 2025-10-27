@@ -138,10 +138,33 @@ async def predict(file: UploadFile = File(...)):
 
         print(f"✨ Vorhersage: {label} ({confidence:.1%})")
 
+        # Berechne zusätzliche Debug-Informationen
+        sorted_probs = sorted(zip(classes, probs), key=lambda x: x[1], reverse=True)
+        second_best = sorted_probs[1] if len(sorted_probs) > 1 else ("N/A", 0.0)
+        confidence_gap = confidence - second_best[1]
+
         return {
             "label": label,
             "confidence": confidence,
-            "probabilities": probabilities
+            "probabilities": probabilities,
+            "debug": {
+                "device": DEVICE,
+                "device_name": device_name,
+                "image_original_size": f"{img.size[0]}x{img.size[1]}",
+                "image_processed_size": "224x224",
+                "model": "ResNet18",
+                "model_path": str(ARTIFACTS / "model.pt"),
+                "classes": classes,
+                "num_classes": len(classes),
+                "predicted_index": idx,
+                "second_best_class": second_best[0],
+                "second_best_confidence": round(float(second_best[1]), 4),
+                "confidence_gap": round(float(confidence_gap), 4),
+                "all_predictions_sorted": [
+                    {"class": c, "probability": round(float(p), 4)}
+                    for c, p in sorted_probs
+                ]
+            }
         }
 
     except Exception as e:
