@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>🐱 Cat Detector Demo</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; }
+    .preview { margin-top: 1rem; max-width: 300px; }
+    pre { background: #eee; padding: 1rem; border-radius: 6px; }
+    .result { font-size: 1.4rem; font-weight: bold; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h2>🐾 Cat Detector (lokal)</h2>
+  <p>Lade ein Bild hoch, und das Modell entscheidet, ob eine Katze darauf ist.</p>
+  <input type="file" id="fileInput" accept="image/*" />
+  <div id="previewContainer"></div>
+  <div id="output"></div>
+
+  <script>
+    const input = document.getElementById("fileInput");
+    const output = document.getElementById("output");
+    const preview = document.getElementById("previewContainer");
+
+    input.addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      preview.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      img.classList.add("preview");
+      preview.appendChild(img);
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      output.innerHTML = "<p>⏳ Analysiere...</p>";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/predict", {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        output.innerHTML = `
+          <div class="result">
+            Ergebnis: <span>${data.label}</span><br>
+            Konfidenz: ${(data.confidence * 100).toFixed(1)}%
+          </div>
+          <h4>Debug:</h4>
+          <pre>${JSON.stringify(data.debug, null, 2)}</pre>
+        `;
+      } catch (err) {
+        output.innerHTML = `<p style="color:red">Fehler: ${err}</p>`;
+      }
+    });
+  </script>
+</body>
+</html>
