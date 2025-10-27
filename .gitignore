@@ -1,0 +1,8 @@
+data/raw/not_cat
+data/raw/cat
+data/train/not_cat
+data/train/cat
+data/val/not_cat
+data/val/cat
+.venv
+.idea
